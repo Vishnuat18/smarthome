@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartHome Pro — ESP8266 Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0d14;--bg2:#111520;--bg3:#181d2e;--card:#151a28;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--text:#e8eaf6;--muted:#7b82a0;--accent:#4f8ef7;--accent2:#6c63ff;--green:#30e89f;--amber:#ffc940;--red:#ff5757;--cyan:#00d4f7;--purple:#b97cff;--radius:16px;--rs:10px;--font:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;width:700px;height:700px;background:radial-gradient(circle,rgba(79,142,247,.05) 0%,transparent 70%);top:-200px;left:-200px;pointer-events:none;animation:bgF 14s ease-in-out infinite}
+body::after{content:'';position:fixed;width:600px;height:600px;background:radial-gradient(circle,rgba(185,124,255,.04) 0%,transparent 70%);bottom:-150px;right:-150px;pointer-events:none;animation:bgF 18s ease-in-out infinite reverse}
+@keyframes bgF{0%,100%{transform:translate(0,0)}50%{transform:translate(50px,35px)}}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:15px 28px;border-bottom:1px solid var(--border);background:rgba(10,13,20,.93);backdrop-filter:blur(14px);position:sticky;top:0;z-index:200}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-ic{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.logo-nm{font-size:17px;font-weight:700;letter-spacing:-.4px}
+.logo-sb{font-size:11px;color:var(--muted)}
+.hdr-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.cbadge{display:flex;align-items:center;gap:6px;font-size:12px;padding:5px 12px;border-radius:20px;border:1px solid;transition:all .35s;font-weight:600}
+.cbadge.ok{color:var(--green);border-color:rgba(48,232,159,.3);background:rgba(48,232,159,.07)}
+.cbadge.fail{color:var(--red);border-color:rgba(255,87,87,.3);background:rgba(255,87,87,.07)}
+.cbadge.wait{color:var(--amber);border-color:rgba(255,201,64,.3);background:rgba(255,201,64,.07)}
+.cdot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}
+.clock{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:72px;text-align:right}
+
+/* LAYOUT */
+.main{max-width:1380px;margin:0 auto;padding:22px 28px 60px}
+.sec{font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:11px}
+.svg-ic{width:1.3em;height:1.3em;vertical-align:middle;display:inline-block}
+
+/* IP BAR */
+.ipbar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px 16px;margin-bottom:20px;flex-wrap:wrap}
+.ipbar label{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:600}
+.ipinp{flex:1;min-width:155px;background:rgba(255,255,255,.05);border:1px solid var(--border2);border-radius:8px;padding:7px 12px;color:var(--text);font-family:var(--mono);font-size:13px;outline:none;transition:border-color .2s}
+.ipinp:focus{border-color:var(--accent)}
+.ipbtn{background:rgba(79,142,247,.12);border:1px solid rgba(79,142,247,.3);color:var(--accent);border-radius:8px;padding:7px 15px;font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap}
+.ipbtn:hover{background:rgba(79,142,247,.22)}
+.ipnote{font-size:11px;color:var(--muted);flex-basis:100%;margin-top:2px}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--rs);padding:15px 17px;position:relative;overflow:hidden;transition:border-color .25s}
+.sc:hover{border-color:var(--border2)}
+.sc::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:10px 10px 0 0}
+.sc.bl::after{background:var(--accent)}.sc.gr::after{background:var(--green)}.sc.am::after{background:var(--amber)}.sc.cy::after{background:var(--cyan)}
+.sl{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.sv{font-size:25px;font-weight:700;letter-spacing:-.8px;line-height:1}
+.su{font-size:12px;color:var(--muted);font-weight:400}
+.ss{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* QUICK ACTIONS */
+.qrow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.qbtn{background:var(--card);border:1px solid var(--border);border-radius:var(--rs);padding:13px 8px;cursor:pointer;color:var(--text);font-family:var(--font);transition:all .2s;text-align:center}
+.qbtn:hover{border-color:var(--border2);background:var(--bg3);transform:translateY(-1px)}
+.qbtn:active{transform:translateY(0)}
+.qi{margin-bottom:6px;color:var(--accent)}.ql{font-size:11px;color:var(--muted);font-weight:500}
+
+/* RELAY STATUS BAR */
+.rbar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:20px}
+.rb-lbl{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase;min-width:82px;line-height:26px}
+.rchip{flex:1;text-align:center;padding:5px 4px;border-radius:6px;font-size:10px;font-weight:700;border:1px solid var(--border);color:var(--muted);background:rgba(255,255,255,.03);transition:all .3s;font-family:var(--mono)}
+.rchip.on{background:rgba(48,232,159,.1);color:var(--green);border-color:rgba(48,232,159,.3)}
+
+/* DEVICE GRID */
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:20px}
+.dc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:21px;transition:all .3s;position:relative;overflow:hidden}
+.dc.act-am{border-color:rgba(255,201,64,.35);background:linear-gradient(145deg,rgba(255,201,64,.05),var(--card))}
+.dc.act-bl{border-color:rgba(79,142,247,.35);background:linear-gradient(145deg,rgba(79,142,247,.05),var(--card))}
+.dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.dic{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:all .3s;flex-shrink:0}
+.dic.am{background:rgba(255,201,64,.1);color:var(--amber)}.dic.am.glow{background:rgba(255,201,64,.2);box-shadow:0 0 22px rgba(255,201,64,.28)}
+.dic.bl{background:rgba(79,142,247,.1);color:var(--accent)}.dic.bl.glow{background:rgba(79,142,247,.2);box-shadow:0 0 22px rgba(79,142,247,.28)}
+.dn{font-size:16px;font-weight:700;margin-bottom:2px}
+.dm{font-size:11px;color:var(--muted)}
+.rchip2{display:inline-block;font-family:var(--mono);font-size:10px;background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--muted);padding:1px 6px;border-radius:4px;margin-left:5px;vertical-align:middle}
+
+/* Toggle */
+.togrow{display:flex;align-items:center;gap:7px}
+.tl{font-size:11px;color:var(--muted);font-weight:700;min-width:24px;text-align:right}
+.tog{position:relative;width:51px;height:26px;cursor:pointer}
+.tog input{opacity:0;width:0;height:0}
+.tt{position:absolute;inset:0;background:rgba(255,255,255,.08);border:1px solid var(--border2);border-radius:26px;transition:all .3s}
+.th2{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:all .3s;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.tog input:checked+.tt{background:rgba(48,232,159,.18);border-color:var(--green)}
+.tog input:checked+.tt+.th2{transform:translateX(25px);background:var(--green)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;letter-spacing:.8px;padding:3px 9px;border-radius:20px;margin-top:9px;transition:all .3s;text-transform:uppercase}
+.b-off{background:rgba(255,255,255,.05);color:var(--muted);border:1px solid var(--border)}
+.b-am{background:rgba(255,201,64,.1);color:var(--amber);border:1px solid rgba(255,201,64,.3)}
+.b-bl{background:rgba(79,142,247,.1);color:var(--accent);border:1px solid rgba(79,142,247,.3)}
+.bdot{width:5px;height:5px;border-radius:50%;background:currentColor}
+
+/* BOTTOM GRID */
+.bgrid{display:grid;grid-template-columns:390px 1fr 1fr;gap:13px;margin-bottom:20px}
+
+/* LCD PANEL */
+.lpanel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:21px}
+.ptitle{font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.ptdot{width:8px;height:8px;border-radius:2px;background:var(--green);flex-shrink:0}
+.lscreen{background:#152010;border:2px solid #1e3515;border-radius:8px;padding:11px 14px;font-family:var(--mono);margin-bottom:12px;box-shadow:inset 0 2px 10px rgba(0,0,0,.6),0 0 16px rgba(48,200,0,.06);min-height:58px}
+.lr{height:21px;line-height:21px;letter-spacing:1.2px;color:#7dff5a;white-space:pre;overflow:hidden;text-shadow:0 0 5px rgba(125,255,90,.55)}
+
+/* LCD Tabs */
+.ltabs{display:flex;gap:5px;margin-bottom:10px}
+.ltab{flex:1;padding:6px 5px;border-radius:7px;font-size:11px;font-weight:600;border:1px solid var(--border2);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;transition:all .2s;text-align:center;font-family:var(--font)}
+.ltab.active{background:rgba(48,232,159,.1);border-color:rgba(48,232,159,.3);color:var(--green)}
+.lmode{display:none}.lmode.on{display:block}
+.llbl{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.lig{display:flex;gap:7px;margin-bottom:6px}
+.linp{flex:1;width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border2);border-radius:8px;padding:8px 11px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;transition:border-color .2s}
+.linp:focus{border-color:var(--green)}
+.linp::placeholder{color:var(--muted)}
+.lsend{background:rgba(48,232,159,.1);border:1px solid rgba(48,232,159,.28);color:var(--green);border-radius:8px;padding:8px 13px;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+.lsend:hover{background:rgba(48,232,159,.2)}
+.lcc{font-size:10px;color:var(--muted);text-align:right;margin-bottom:5px;font-family:var(--mono)}
+.lpresets{display:flex;flex-wrap:wrap;gap:5px}
+.pbtn{font-size:10px;padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid var(--border2);color:var(--muted);cursor:pointer;transition:all .2s;font-family:var(--font)}
+.pbtn:hover{border-color:var(--green);color:var(--green);background:rgba(48,232,159,.06)}
+.lpv{margin-top:10px;padding:9px 11px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px}
+.lpvl{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+.lpvv{font-size:11px;font-family:var(--mono);color:var(--green)}
+
+/* LOG */
+.logpanel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:21px;overflow:hidden}
+.loglist{display:flex;flex-direction:column;gap:6px;max-height:235px;overflow-y:auto}
+.li{display:flex;align-items:center;gap:7px;font-size:11px;padding:7px 9px;background:rgba(255,255,255,.02);border-radius:7px;border:1px solid var(--border)}
+.lt{font-family:var(--mono);font-size:10px;color:var(--muted);min-width:56px}
+.lico{font-size:12px}.lm{flex:1;color:var(--text)}
+.ltag{font-size:9px;padding:2px 6px;border-radius:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.ton{background:rgba(48,232,159,.12);color:var(--green)}
+.toff{background:rgba(255,255,255,.05);color:var(--muted)}
+.tlcd{background:rgba(79,142,247,.12);color:var(--accent)}
+.tsys{background:rgba(185,124,255,.1);color:var(--purple)}
+.terr{background:rgba(255,87,87,.12);color:var(--red)}
+
+/* CHART */
+.chartpanel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:21px}
+.cleg{display:flex;gap:12px;margin-bottom:8px;flex-wrap:wrap;justify-content:center}
+.cli{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.cld{width:9px;height:9px;border-radius:2px}
+.cbars{display:flex;align-items:flex-end;gap:5px;height:90px;margin-top:6px}
+.cbw{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cbg{display:flex;align-items:flex-end;gap:2px;height:80px}
+.cb{border-radius:3px 3px 0 0;min-height:3px;width:14px;transition:height .6s cubic-bezier(.4,0,.2,1)}
+.cb.r1{background:linear-gradient(180deg,var(--amber),rgba(255,201,64,.3))}
+.cb.r2{background:linear-gradient(180deg,var(--accent),rgba(79,142,247,.3))}
+.cbd{font-size:9px;color:var(--muted);font-family:var(--mono)}
+
+/* SCHEDULE */
+.stbl{width:100%;border-collapse:collapse;font-size:12px}
+.stbl th{text-align:left;color:var(--muted);font-size:10px;font-weight:600;padding:0 0 8px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.stbl td{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04); vertical-align:middle}
+.stbl tr:last-child td{border-bottom:none}
+.stog{width:32px;height:18px;background:rgba(255,255,255,.1);border-radius:10px;position:relative;display:inline-block;cursor:pointer;transition:background .3s}
+.stog.on{background:var(--green)}
+.sthb{position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:white;transition:transform .3s}
+.stog.on .sthb{transform:translateX(14px)}
+.sdel{background:none;border:none;color:var(--red);cursor:pointer;opacity:0.6;transition:opacity 0.2s}
+.sdel:hover{opacity:1}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(5px);z-index:999;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:25px;width:415px;max-width:93vw}
+.mtitle{font-size:17px;font-weight:700;margin-bottom:17px}
+.mc{float:right;cursor:pointer;color:var(--muted);font-size:19px;background:none;border:none}
+.fr{margin-bottom:12px}
+.fl{font-size:11px;color:var(--muted);margin-bottom:4px;display:block;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.fi,.fs{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none}
+.fi:focus,.fs:focus{border-color:var(--accent)}
+.fs{appearance:none;background-color:var(--bg3)}
+.mbtn{width:100%;padding:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;color:white;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s;margin-top:4px}
+.mbtn:hover{opacity:.88}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:12px 16px;font-size:13px;z-index:9999;transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;gap:9px;min-width:200px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ts{border-left:3px solid var(--green)}
+.toast.te{border-left:3px solid var(--red)}
+.toast.ti{border-left:3px solid var(--accent)}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:13px 28px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);background:rgba(10,13,20,.93);flex-wrap:wrap;gap:8px}
+.fc{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.04);border:1px solid var(--border);padding:4px 10px;border-radius:16px;font-size:10px}
+
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+@keyframes fanS{to{transform:rotate(360deg)}}
+.fans{display:inline-block;animation:fanS .65s linear infinite; transform-origin: center;}
+
+@media(max-width:1100px){.bgrid{grid-template-columns:1fr 1fr}.lpanel{grid-column:1/-1}}
+@media(max-width:780px){.dgrid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.qrow{grid-template-columns:1fr 1fr}.bgrid{grid-template-columns:1fr}.hdr{padding:11px 15px}.main{padding:15px 15px 50px}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="logo">
+    <div class="logo-ic">
+      <svg class="svg-ic" style="width:22px;height:22px" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="9 22 9 12 15 12 15 22"></polyline></svg>
+    </div>
+    <div><div class="logo-nm">SmartHome Pro</div><div class="logo-sb">ESP8266 · 2-Relay WiFi Controller</div></div>
+  </div>
+  <div class="hdr-r">
+    <div class="cbadge wait" id="cbadge"><div class="cdot"></div><span id="ctxt">Not Connected</span></div>
+    <div class="clock" id="clock">00:00:00</div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- IP CONFIG -->
+  <div class="ipbar">
+    <label>ESP8266 IP:</label>
+    <input class="ipinp" id="ipinp" type="text" value="http://10.27.79.199" spellcheck="false">
+    <button class="ipbtn" onclick="applyIP()">Apply &amp; Ping</button>
+    <div class="ipnote">
+      <svg class="svg-ic" style="width:14px;height:14px;color:var(--amber)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      Both your browser device and ESP8266 must be on the same WiFi network.
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="sec">Quick Actions</div>
+  <div class="qrow">
+    <button class="qbtn" onclick="allOn()">
+      <div class="qi"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
+      <div class="ql">Both Relays ON</div>
+    </button>
+    <button class="qbtn" onclick="allOff()">
+      <div class="qi"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></div>
+      <div class="ql">Both OFF / Sleep</div>
+    </button>
+    <button class="qbtn" onclick="openM('sm')">
+      <div class="qi"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></div>
+      <div class="ql">Add Schedule</div>
+    </button>
+    <button class="qbtn" onclick="pingESP()">
+      <div class="qi"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg></div>
+      <div class="ql">Ping ESP8266</div>
+    </button>
+  </div>
+
+  <!-- STATS -->
+  <div class="sec">System Overview</div>
+  <div class="stats">
+    <div class="sc gr"><div class="sl">Active Relays</div><div class="sv" id="sa">0<span class="su">/2</span></div><div class="ss" id="sal">All off</div></div>
+    <div class="sc bl"><div class="sl">Session Uptime</div><div class="sv" id="su2">0<span class="su">s</span></div><div class="ss">Since page load</div></div>
+    <div class="sc am"><div class="sl">Commands Sent</div><div class="sv" id="scmd">0</div><div class="ss" id="slast">—</div></div>
+    <div class="sc cy"><div class="sl">API Latency</div><div class="sv" id="slat">—<span class="su">ms</span></div><div class="ss" id="slatl">No request yet</div></div>
+  </div>
+
+  <!-- RELAY STATUS BAR -->
+  <div class="rbar">
+    <div class="rb-lbl">Relay Status</div>
+    <div class="rchip" id="rb1">R1 OFF</div>
+    <div class="rchip" id="rb2">R2 OFF</div>
+  </div>
+
+  <!-- DEVICE CARDS -->
+  <div class="sec">Device Control</div>
+  <div class="dgrid">
+
+    <!-- R1 LIGHT -->
+    <div class="dc" id="dc1">
+      <div class="dh">
+        <div class="dic am" id="di1">
+          <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
+        </div>
+        <div class="togrow"><span class="tl" id="tl1">OFF</span>
+          <label class="tog"><input type="checkbox" id="tg1" onchange="toggleR(1,this.checked)"><div class="tt"></div><div class="th2"></div></label>
+        </div>
+      </div>
+      <div class="dn">Room Light<span class="rchip2">D5·GPIO14</span></div>
+      <div class="dm">Relay CH1 → 9V Bulb · Route: /r1on /r1off</div>
+      <span class="badge b-off" id="bdg1"><span class="bdot"></span> OFFLINE</span>
+    </div>
+
+    <!-- R2 FAN -->
+    <div class="dc" id="dc2">
+      <div class="dh">
+        <div class="dic bl" id="di2">
+          <svg class="svg-ic" id="fan-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 9A8.5 8.5 0 0 0 6.5 4C6 5.5 8 8 12 9z"/><path d="M12 15A8.5 8.5 0 0 0 17.5 20C18 18.5 16 16 12 15z"/><path d="M9 12A8.5 8.5 0 0 0 4 17.5C5.5 18 8 16 9 12z"/><path d="M15 12A8.5 8.5 0 0 0 20 6.5C18.5 6 16 8 15 12z"/></svg>
+        </div>
+        <div class="togrow"><span class="tl" id="tl2">OFF</span>
+          <label class="tog"><input type="checkbox" id="tg2" onchange="toggleR(2,this.checked)"><div class="tt"></div><div class="th2"></div></label>
+        </div>
+      </div>
+      <div class="dn">Motor Fan<span class="rchip2">D6·GPIO12</span></div>
+      <div class="dm">Relay CH2 → 9V DC Motor · Route: /r2on /r2off</div>
+      <span class="badge b-off" id="bdg2"><span class="bdot"></span> OFFLINE</span>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM GRID -->
+  <div class="bgrid">
+
+    <!-- LCD PANEL -->
+    <div class="lpanel">
+      <div class="ptitle"><div class="ptdot"></div>LCD Display · 16×2 I2C (D2=SDA, D1=SCL)</div>
+
+      <!-- Screen sim -->
+      <div class="lscreen">
+        <div class="lr" id="lr1">SmartHome Ready </div>
+        <div class="lr" id="lr2">All Relays  OFF </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="ltabs">
+        <div class="ltab active" onclick="lTab('two',this)">2-Line</div>
+        <div class="ltab" onclick="lTab('one',this)">Quick</div>
+        <div class="ltab" onclick="lTab('pre',this)">Presets</div>
+      </div>
+
+      <!-- 2-LINE MODE -->
+      <div class="lmode on" id="lm-two">
+        <div class="llbl">Line 1 <span id="cc1" style="color:var(--accent);font-family:var(--mono)">0</span>/16</div>
+        <input class="linp" id="l1" maxlength="16" placeholder="Row 1 text..." oninput="lpv()">
+        <div class="llbl" style="margin-top:7px">Line 2 <span id="cc2" style="color:var(--accent);font-family:var(--mono)">0</span>/16</div>
+        <input class="linp" id="l2" maxlength="16" placeholder="Row 2 text..." oninput="lpv()">
+        <button class="lsend" style="width:100%;margin-top:8px" onclick="sendTwo()">Send to LCD →</button>
+      </div>
+
+      <!-- QUICK MODE -->
+      <div class="lmode" id="lm-one">
+        <div class="llbl">Message (auto-wraps at 16) <span id="ccq" style="color:var(--accent);font-family:var(--mono)">0</span>/32</div>
+        <div class="lig">
+          <input class="linp" id="lq" maxlength="32" placeholder="Up to 32 chars..."
+            onkeydown="if(event.key==='Enter')sendQuick()" oninput="qpv()">
+          <button class="lsend" onclick="sendQuick()">Send</button>
+        </div>
+      </div>
+
+      <!-- PRESETS MODE -->
+      <div class="lmode" id="lm-pre">
+        <div class="lpresets">
+          <button class="pbtn" onclick="ap('SmartHome Pro   ','All Relays  OFF ')">🏠 Home</button>
+          <button class="pbtn" onclick="ap('Welcome Home!   ','Have a nice day ')">👋 Welcome</button>
+          <button class="pbtn" onclick="ap('All Devices ON  ','R1 R2 ON        ')">⚡ All ON</button>
+          <button class="pbtn" onclick="ap('Sleep Mode      ','All Relays  OFF ')">🌙 Sleep</button>
+          <button class="pbtn" onclick="ap('Away Mode Active','Security Armed  ')">🔐 Away</button>
+          <button class="pbtn" onclick="ap('Good Morning!   ','Have great day! ')">☀️ Morning</button>
+          <button class="pbtn" onclick="ap('Good Night!     ','Rest well :)    ')">🌛 Night</button>
+          <button class="pbtn" onclick="apIP()">📡 Show IP</button>
+          <button class="pbtn" onclick="ap('Status: OK      ','System Normal   ')">✅ OK</button>
+          <button class="pbtn" onclick="apStatus()">🔄 Relay Status</button>
+          <button class="pbtn" onclick="ap('                ','                ')">🗑 Clear LCD</button>
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div class="lpv">
+        <div class="lpvl">LCD Preview</div>
+        <div class="lpvv" id="lpvv">Row1: SmartHome Ready  |  Row2: All Relays  OFF</div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY LOG -->
+    <div class="logpanel">
+      <div class="ptitle" style="justify-content:space-between">
+        <span style="display:flex;align-items:center;gap:7px">
+          <svg class="svg-ic" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          Activity Log
+        </span>
+        <button onclick="clearLog()" style="font-size:10px;color:var(--muted);background:none;border:1px solid var(--border);border-radius:6px;padding:3px 8px;cursor:pointer;font-family:var(--font)">Clear</button>
+      </div>
+      <div class="loglist" id="loglist">
+        <div class="li">
+          <span class="lt" id="bt">—</span>
+          <span class="lico" style="color:var(--green)">●</span>
+          <span class="lm">Dashboard loaded · ESP8266 SmartHome Pro (2-Relay)</span>
+          <span class="ltag tsys">SYS</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHART -->
+    <div class="chartpanel">
+      <div class="ptitle">
+        <span style="display:flex;align-items:center;gap:7px">
+          <svg class="svg-ic" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          Weekly Relay Usage (hrs)
+        </span>
+      </div>
+      <div class="cleg">
+        <div class="cli"><div class="cld" style="background:var(--amber)"></div>R1 Light</div>
+        <div class="cli"><div class="cld" style="background:var(--accent)"></div>R2 Fan</div>
+      </div>
+      <div class="cbars" id="chart"></div>
+    </div>
+
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="sec">Automation Schedule</div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:21px;margin-bottom:20px">
+    <table class="stbl">
+      <thead><tr><th>Device</th><th>Action</th><th>Time</th><th>Days</th><th>Active</th><th></th></tr></thead>
+      <tbody id="sbody">
+        <!-- Rendered by JS -->
+      </tbody>
+    </table>
+    <button onclick="openM('sm')" style="margin-top:13px;font-size:12px;color:var(--accent);background:rgba(79,142,247,.07);border:1px solid rgba(79,142,247,.2);border-radius:7px;padding:6px 13px;cursor:pointer;font-family:var(--font)">+ Add Schedule</button>
+  </div>
+
+</main>
+
+<footer>
+  <span>SmartHome Pro · ESP8266 2-Relay · hd44780 I2C LCD</span>
+  <div style="display:flex;gap:7px;flex-wrap:wrap">
+    <div class="fc">
+      <svg class="svg-ic" style="width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+      <span id="fip">10.27.79.199</span>
+    </div>
+    <div class="fc">
+      <svg class="svg-ic" style="width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
+      D5 D6
+    </div>
+    <div class="fc">
+      <svg class="svg-ic" style="width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+      SDA:D2 SCL:D1
+    </div>
+  </div>
+</footer>
+
+<!-- SCHEDULE MODAL -->
+<div class="overlay" id="sm">
+  <div class="modal">
+    <button class="mc" onclick="closeM()">✕</button>
+    <div class="mtitle">📅 Add Automation Schedule</div>
+    <div class="fr"><label class="fl">Device / Relay</label>
+      <select class="fs" id="smd" style="background:var(--bg3)">
+        <option value="1">R1 — Room Light (D5)</option>
+        <option value="2">R2 — Motor Fan (D6)</option>
+      </select></div>
+    <div class="fr"><label class="fl">Action</label>
+      <select class="fs" id="sma" style="background:var(--bg3)">
+        <option value="true">Turn ON</option>
+        <option value="false">Turn OFF</option>
+      </select></div>
+    <div class="fr"><label class="fl">Time (24H)</label><input type="time" class="fi" id="smt" value="08:00"></div>
+    <div class="fr"><label class="fl">Days</label>
+      <select class="fs" id="smdy" style="background:var(--bg3)">
+        <option>Daily</option><option>Mon–Fri</option><option>Weekends</option><option>Monday</option>
+      </select></div>
+    <button class="mbtn" onclick="saveSched()">Save Schedule</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="ticon" style="font-size:16px;display:flex">
+    <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+  </span>
+  <span id="tmsg">Done</span>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// CONFIG — matches your actual ESP8266 code
+// ══════════════════════════════════════════
+let IP = "http://10.27.79.199";
+
+// Relay state (2 relays only)
+const ST = {1:false, 2:false};
+
+// SVG Icons
+const svgLight = `<svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>`;
+const svgFan = `<svg class="svg-ic" id="fan-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 9A8.5 8.5 0 0 0 6.5 4C6 5.5 8 8 12 9z"/><path d="M12 15A8.5 8.5 0 0 0 17.5 20C18 18.5 16 16 12 15z"/><path d="M9 12A8.5 8.5 0 0 0 4 17.5C5.5 18 8 16 9 12z"/><path d="M15 12A8.5 8.5 0 0 0 20 6.5C18.5 6 16 8 15 12z"/></svg>`;
+
+// Per-relay UI config
+const CFG = {
+  1:{name:'Room Light', ic:'am', ac:'act-am', bc:'b-am', bt:'LIGHT ON'},
+  2:{name:'Motor Fan',  ic:'bl', ac:'act-bl', bc:'b-bl', bt:'FAN ON'},
+};
+
+// Automation Schedules Memory Array
+let schedules = [
+  { id: 1, dev: 1, action: true, time: "06:30", days: "Mon–Fri", active: true, lastTrigger: "" },
+  { id: 2, dev: 1, action: false, time: "23:00", days: "Daily", active: true, lastTrigger: "" },
+  { id: 3, dev: 2, action: true, time: "08:00", days: "Daily", active: false, lastTrigger: "" }
+];
+let scheduleIdCounter = 4;
+
+// Chart data
+const U={r1:[3,5,4,7,6,8,2], r2:[2,4,6,3,7,5,4]};
+const DYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+let cmdCnt=0, upSec=0, toastT;
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  renderChart();
+  renderSchedules();
+  setInterval(tickClock, 1000);
+  setInterval(()=>{ upSec++; renderUptime(); }, 1000);
+  tickClock();
+  const bt=document.getElementById('bt');
+  if(bt) bt.textContent=now();
+});
+
+function now(){ return new Date().toLocaleTimeString('en-IN',{hour12:false}); }
+
+function tickClock(){ 
+  const nowObj = new Date();
+  document.getElementById('clock').textContent=nowObj.toLocaleTimeString('en-IN',{hour12:false}); 
+  
+  // Check Automation Schedules at the top of every minute
+  if (nowObj.getSeconds() === 0) {
+     checkSchedules(nowObj);
+  }
+}
+
+function renderUptime(){
+  const h=Math.floor(upSec/3600),m=Math.floor((upSec%3600)/60),s=upSec%60;
+  const el=document.getElementById('su2');
+  if(h>0) el.innerHTML=h+'<span class="su">h</span>'+m+'<span class="su">m</span>';
+  else if(m>0) el.innerHTML=m+'<span class="su">m</span>'+s+'<span class="su">s</span>';
+  else el.innerHTML=s+'<span class="su">s</span>';
+}
+
+// ══════════════════════════════════════════
+// IP & PING
+// ══════════════════════════════════════════
+function applyIP(){
+  let v=document.getElementById('ipinp').value.trim().replace(/\/+$/,'');
+  IP=v.startsWith('http')?v:'http://'+v;
+  document.getElementById('ipinp').value=IP;
+  document.getElementById('fip').textContent=IP.replace('http://','');
+  pingESP();
+}
+
+function pingESP(){
+  setBadge('wait','Pinging...');
+  const t0=performance.now();
+  fetch(IP+'/',{mode:'cors',cache:'no-cache',signal:AbortSignal.timeout(4500)})
+    .then(r=>r.text())
+    .then(()=>{
+      const ms=Math.round(performance.now()-t0);
+      setBadge('ok','Connected · '+ms+'ms');
+      setLat(ms,'Ping OK');
+      log('🟢','ESP8266 ping OK — '+ms+'ms','sys');
+      toast('','ESP8266 connected! ('+ms+'ms)','i');
+    })
+    .catch(e=>{
+      setBadge('fail','Connection Failed');
+      setLat(null,'Ping failed');
+      log('❌','Ping failed: '+(e.message||'Network error'),'err');
+      toast('','Cannot reach ESP8266 — check IP & WiFi','e');
+    });
+}
+
+function setBadge(cls,txt){
+  const b=document.getElementById('cbadge');
+  b.className='cbadge '+cls;
+  document.getElementById('ctxt').textContent=txt;
+}
+function setLat(ms,lbl){
+  document.getElementById('slat').innerHTML=(ms!==null?ms:'—')+'<span class="su">ms</span>';
+  document.getElementById('slatl').textContent=lbl;
+}
+
+// ══════════════════════════════════════════
+// CORE API CALL → your ESP8266 routes
+// ══════════════════════════════════════════
+function espGET(route){
+  return new Promise((res,rej)=>{
+    const t0=performance.now();
+    fetch(IP+route,{mode:'cors',cache:'no-cache',signal:AbortSignal.timeout(5000)})
+      .then(r=>r.text())
+      .then(data=>{
+        const ms=Math.round(performance.now()-t0);
+        setBadge('ok','Connected · '+ms+'ms');
+        setLat(ms,'Last: '+route);
+        res(data);
+      })
+      .catch(e=>{
+        setBadge('fail','Connection Failed');
+        rej(e);
+      });
+  });
+}
+
+// ══════════════════════════════════════════
+// RELAY TOGGLE
+// ══════════════════════════════════════════
+function toggleR(n,on){
+  const route=on?`/r${n}on`:`/r${n}off`;
+  const cfg=CFG[n];
+  applyUI(n,on); // optimistic
+
+  espGET(route)
+    .then(data=>{
+      cmdCnt++;
+      document.getElementById('scmd').textContent=cmdCnt;
+      document.getElementById('slast').textContent='Last: '+route;
+      log(on?'🟢':'⚫', cfg.name+' '+( on?'ON':'OFF')+' · ESP: '+data.trim(), on?'on':'off');
+      toast('', cfg.name+' '+(on?'ON':'OFF'), on?'s':'i');
+      autoLCD();
+    })
+    .catch(()=>{
+      // Revert on failure
+      ST[n]=!on;
+      document.getElementById('tg'+n).checked=!on;
+      applyUI(n,!on);
+      toast('','Failed — check WiFi & ESP8266','e');
+      log('❌','Command failed: '+route,'err');
+    });
+}
+
+function applyUI(n,on){
+  ST[n]=on;
+  const cfg=CFG[n];
+  const dc=document.getElementById('dc'+n);
+  const di=document.getElementById('di'+n);
+  const tl=document.getElementById('tl'+n);
+  const bdg=document.getElementById('bdg'+n);
+  const rb=document.getElementById('rb'+n);
+  
+  if(on){
+    dc.className='dc '+cfg.ac;
+    di.className='dic '+cfg.ic+' glow';
+    if(n===2) { document.getElementById('fan-svg-icon').classList.add('fans'); }
+    tl.textContent='ON';
+    bdg.className='badge '+cfg.bc;
+    bdg.innerHTML='<span class="bdot"></span> '+cfg.bt;
+    rb.className='rchip on'; rb.textContent='R'+n+' ON';
+  } else {
+    dc.className='dc';
+    di.className='dic '+cfg.ic;
+    if(n===2) { document.getElementById('fan-svg-icon').classList.remove('fans'); }
+    tl.textContent='OFF';
+    bdg.className='badge b-off';
+    bdg.innerHTML='<span class="bdot"></span> OFFLINE';
+    rb.className='rchip'; rb.textContent='R'+n+' OFF';
+  }
+  
+  const act=[1,2].filter(i=>ST[i]).length;
+  document.getElementById('sa').innerHTML=act+'<span class="su">/2</span>';
+  const sl=document.getElementById('sal');
+  sl.textContent=act===0?'All off':act===2?'All devices on':act+' device on';
+  sl.style.color=act>0?'var(--green)':'var(--muted)';
+}
+
+// ══════════════════════════════════════════
+// ALL ON / ALL OFF
+// ══════════════════════════════════════════
+function allOn(){
+  [1,2].forEach(n=>{if(!ST[n]){document.getElementById('tg'+n).checked=true;toggleR(n,true);}});
+  toast('','Both relays ON','s');
+}
+function allOff(){
+  [1,2].forEach(n=>{if(ST[n]){document.getElementById('tg'+n).checked=false;toggleR(n,false);}});
+  toast('','Sleep mode — both OFF','i');
+}
+
+// ══════════════════════════════════════════
+// AUTO LCD
+// ══════════════════════════════════════════
+function autoLCD(){
+  const r1s=ST[1]?'ON ':'OFF', r2s=ST[2]?'ON':'OFF';
+  const l1='SmartHome Pro   ';
+  const l2=('R1:'+r1s+' R2:'+r2s+'     ').substring(0,16);
+  sendLCDtoESP(l1,l2);
+  setLCDScreen(l1,l2);
+}
+
+function setLCDScreen(l1,l2){
+  const a=(l1+'                ').substring(0,16);
+  const b=(l2+'                ').substring(0,16);
+  document.getElementById('lr1').textContent=a;
+  document.getElementById('lr2').textContent=b;
+  document.getElementById('lpvv').textContent='Row1: '+a.trim()+'  |  Row2: '+b.trim();
+}
+
+function sendLCDtoESP(l1,l2){
+  const r='/lcd?l1='+encodeURIComponent(l1)+'&l2='+encodeURIComponent(l2);
+  espGET(r).then(data=>{
+      cmdCnt++; document.getElementById('scmd').textContent=cmdCnt;
+      log('📟','LCD → ESP8266: "'+l1.trim()+'" / "'+l2.trim()+'"','lcd');
+  }).catch(()=>{}); 
+}
+
+// ══════════════════════════════════════════
+// LCD TABS & PRESETS
+// ══════════════════════════════════════════
+function lTab(mode,el){
+  document.querySelectorAll('.ltab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['two','one','pre'].forEach(m=>{
+    document.getElementById('lm-'+m).className='lmode'+(m===mode?' on':'');
+  });
+}
+function lpv(){
+  const l1=document.getElementById('l1').value; const l2=document.getElementById('l2').value;
+  document.getElementById('cc1').textContent=l1.length; document.getElementById('cc2').textContent=l2.length;
+  setLCDScreen(l1||'                ',l2||'                ');
+}
+function qpv(){
+  const t=document.getElementById('lq').value; document.getElementById('ccq').textContent=t.length;
+  setLCDScreen(t.substring(0,16)||'                ',t.substring(16,32)||'                ');
+}
+function sendTwo(){
+  const l1=document.getElementById('l1').value, l2=document.getElementById('l2').value;
+  if(!l1&&!l2) return toast('','Enter at least one line','e');
+  const a=(l1+'                ').substring(0,16), b=(l2+'                ').substring(0,16);
+  setLCDScreen(a,b); sendLCDtoESP(a,b); toast('','LCD sent to ESP8266!','s');
+}
+function sendQuick(){
+  const t=document.getElementById('lq').value.trim();
+  if(!t) return toast('','Enter a message','e');
+  const a=(t.substring(0,16)+'                ').substring(0,16);
+  const b=(t.length>16?(t.substring(16,32)+'                ').substring(0,16):'                ');
+  setLCDScreen(a,b); sendLCDtoESP(a,b); toast('','LCD quick message sent!','s');
+  document.getElementById('lq').value=''; document.getElementById('ccq').textContent='0';
+}
+function ap(l1,l2){
+  setLCDScreen(l1,l2); sendLCDtoESP(l1,l2); toast('','Preset sent to LCD!','s');
+}
+function apIP(){
+  const ipTxt=('IP:'+IP.replace('http://','')+'  ').substring(0,16);
+  ap('WiFi Connected  ',ipTxt);
+}
+function apStatus(){
+  const r1=ST[1]?'ON':'OF', r2=ST[2]?'ON':'OF';
+  const l2=('R1:'+r1+' R2:'+r2+'        ').substring(0,16);
+  ap('Relay Status    ',l2);
+}
+
+// ══════════════════════════════════════════
+// ACTIVITY LOG
+// ══════════════════════════════════════════
+function log(icon,msg,type){
+  const list=document.getElementById('loglist');
+  const tagMap={on:'ton',off:'toff',lcd:'tlcd',sys:'tsys',err:'terr'};
+  const lblMap={on:'ON',off:'OFF',lcd:'LCD',sys:'SYS',err:'ERR'};
+  const item=document.createElement('div');
+  item.className='li';
+  item.innerHTML=`<span class="lt">${now()}</span><span class="lico" style="color:var(--muted)">●</span><span class="lm">${msg}</span><span class="ltag ${tagMap[type]||'tsys'}">${lblMap[type]||type.toUpperCase()}</span>`;
+  list.insertBefore(item,list.firstChild);
+  while(list.children.length>22)list.removeChild(list.lastChild);
+}
+function clearLog(){document.getElementById('loglist').innerHTML='';toast('','Log cleared','i');}
+
+// ══════════════════════════════════════════
+// CHART (2 Relays only)
+// ══════════════════════════════════════════
+function renderChart(){
+  const mx=Math.max(...U.r1,...U.r2);
+  const c=document.getElementById('chart');
+  c.innerHTML='';
+  DYS.forEach((d,i)=>{
+    const w=document.createElement('div');
+    w.className='cbw';
+    const h1=Math.round((U.r1[i]/mx)*78),h2=Math.round((U.r2[i]/mx)*78);
+    w.innerHTML=`<div class="cbg"><div class="cb r1" style="height:${h1}px"></div><div class="cb r2" style="height:${h2}px"></div></div><div class="cbd">${d}</div>`;
+    c.appendChild(w);
+  });
+}
+
+// ══════════════════════════════════════════
+// AUTOMATION SCHEDULE LOGIC (Fully Working)
+// ══════════════════════════════════════════
+
+// Render schedule items into the table
+function renderSchedules() {
+  const tbody = document.getElementById('sbody');
+  tbody.innerHTML = '';
+  
+  if(schedules.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);font-size:11px">No schedules added yet.</td></tr>';
+    return;
+  }
+  
+  schedules.forEach(s => {
+    const devName = s.dev === 1 ? '💡 Room Light' : '🔘 Motor Fan';
+    const actName = s.action ? 'Turn ON' : 'Turn OFF';
+    
+    // Format time for 12hr display purely for UI reading
+    const [h, m] = s.time.split(':');
+    const hh = parseInt(h);
+    const suffix = hh >= 12 ? 'PM' : 'AM';
+    const h12 = hh % 12 || 12;
+    const timeFmt = `${String(h12).padStart(2,'0')}:${m} ${suffix}`;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${devName}</td>
+      <td><span style="color:${s.action ? 'var(--green)' : 'var(--muted)'}">${actName}</span></td>
+      <td style="font-family:var(--mono)">${timeFmt}</td>
+      <td>${s.days}</td>
+      <td>
+        <div class="stog ${s.active ? 'on' : ''}" onclick="toggleSched(${s.id})">
+          <div class="sthb"></div>
+        </div>
+      </td>
+      <td style="text-align:right">
+        <button class="sdel" onclick="deleteSched(${s.id})">
+          <svg class="svg-ic" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Add new schedule
+function saveSched(){
+  const dev = parseInt(document.getElementById('smd').value);
+  const action = document.getElementById('sma').value === 'true';
+  const time = document.getElementById('smt').value;
+  const days = document.getElementById('smdy').value;
+  
+  schedules.push({ id: scheduleIdCounter++, dev, action, time, days, active: true, lastTrigger: "" });
+  renderSchedules();
+  closeM();
+  toast('','Schedule added successfully!','s');
+  log('📅',`Schedule added: R${dev} ${action?'ON':'OFF'} @ ${time} (${days})`,'sys');
+}
+
+function toggleSched(id) {
+  const sched = schedules.find(s => s.id === id);
+  if(sched) {
+     sched.active = !sched.active;
+     renderSchedules();
+  }
+}
+
+function deleteSched(id) {
+  schedules = schedules.filter(s => s.id !== id);
+  renderSchedules();
+  toast('','Schedule deleted.','i');
+}
+
+// Called every minute internally to trigger the relays based on rules
+function checkSchedules(nowObj) {
+  const hh = String(nowObj.getHours()).padStart(2, '0');
+  const mm = String(nowObj.getMinutes()).padStart(2, '0');
+  const currentTime = `${hh}:${mm}`;
+  const currentDay = nowObj.getDay(); // 0(Sun) - 6(Sat)
+  
+  schedules.forEach(s => {
+    if (s.active && s.time === currentTime && isDayMatch(s.days, currentDay)) {
+       // Prevent multiple triggers in the same minute
+       if(s.lastTrigger !== currentTime) {
+          s.lastTrigger = currentTime; // lock
+          
+          // Only trigger if state is actually different to avoid redundant network calls
+          if (ST[s.dev] !== s.action) {
+             log('📅', `Automation executing: R${s.dev} -> ${s.action?'ON':'OFF'}`, 'sys');
+             
+             // Update the UI checkbox explicitly as if user clicked
+             document.getElementById('tg' + s.dev).checked = s.action;
+             toggleR(s.dev, s.action); 
+          }
+       }
+    }
+  });
+}
+
+function isDayMatch(daysStr, dayInt) {
+  if(daysStr === 'Daily') return true;
+  if(daysStr === 'Mon–Fri' && dayInt >= 1 && dayInt <= 5) return true;
+  if(daysStr === 'Weekends' && (dayInt === 0 || dayInt === 6)) return true;
+  if(daysStr === 'Monday' && dayInt === 1) return true;
+  return false;
+}
+
+// ══════════════════════════════════════════
+// MODAL & TOAST
+// ══════════════════════════════════════════
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(){document.querySelectorAll('.overlay').forEach(m=>m.classList.remove('open'));}
+document.querySelectorAll('.overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeM();}));
+
+function toast(icon,msg,type='i'){
+  clearTimeout(toastT);
+  const el=document.getElementById('toast');
+  document.getElementById('tmsg').textContent=msg;
+  el.className='toast show t'+(type==='s'?'s':type==='e'?'e':'i');
+  
+  // Set icon color dynamically depending on the toast type
+  let clr = type==='s' ? 'var(--green)' : (type==='e' ? 'var(--red)' : 'var(--accent)');
+  document.getElementById('ticon').innerHTML = `<svg class="svg-ic" style="color:${clr}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path>${type==='s'?'<path d="M9 12l2 2 4-4"></path>':type==='e'?'<line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>':'<line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line>'}</svg>`;
+  
+  toastT=setTimeout(()=>el.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
