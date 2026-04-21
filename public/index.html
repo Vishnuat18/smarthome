@@ -54,11 +54,17 @@ body::after{content:'';position:fixed;width:600px;height:600px;background:radial
 .ss{font-size:11px;color:var(--muted);margin-top:4px}
 
 /* QUICK ACTIONS */
-.qrow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
-.qbtn{background:var(--card);border:1px solid var(--border);border-radius:var(--rs);padding:13px 8px;cursor:pointer;color:var(--text);font-family:var(--font);transition:all .2s;text-align:center}
+.qrow{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.qbtn{flex:1;min-width:130px;background:var(--card);border:1px solid var(--border);border-radius:var(--rs);padding:13px 8px;cursor:pointer;color:var(--text);font-family:var(--font);transition:all .2s;text-align:center}
 .qbtn:hover{border-color:var(--border2);background:var(--bg3);transform:translateY(-1px)}
 .qbtn:active{transform:translateY(0)}
-.qi{margin-bottom:6px;color:var(--accent)}.ql{font-size:11px;color:var(--muted);font-weight:500}
+.qi{margin-bottom:6px;color:var(--accent);transition:color 0.3s}.ql{font-size:11px;color:var(--muted);font-weight:500}
+
+/* Voice Animation */
+@keyframes pulseMic { 0% { box-shadow: 0 0 0 0 rgba(255, 87, 87, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(255, 87, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 87, 87, 0); } }
+.qbtn.listening { border-color: var(--red); background: rgba(255, 87, 87, 0.08); animation: pulseMic 1.5s infinite; transform: translateY(-2px); }
+.qbtn.listening .qi { color: var(--red); }
+.qbtn.listening .ql { color: var(--red); }
 
 /* RELAY STATUS BAR */
 .rbar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:20px}
@@ -162,19 +168,26 @@ body::after{content:'';position:fixed;width:600px;height:600px;background:radial
 .sdel{background:none;border:none;color:var(--red);cursor:pointer;opacity:0.6;transition:opacity 0.2s}
 .sdel:hover{opacity:1}
 
-/* MODAL */
-.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(5px);z-index:999;align-items:center;justify-content:center}
-.overlay.open{display:flex}
-.modal{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:25px;width:415px;max-width:93vw}
-.mtitle{font-size:17px;font-weight:700;margin-bottom:17px}
-.mc{float:right;cursor:pointer;color:var(--muted);font-size:19px;background:none;border:none}
-.fr{margin-bottom:12px}
-.fl{font-size:11px;color:var(--muted);margin-bottom:4px;display:block;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
-.fi,.fs{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none}
-.fi:focus,.fs:focus{border-color:var(--accent)}
-.fs{appearance:none;background-color:var(--bg3)}
-.mbtn{width:100%;padding:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;color:white;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s;margin-top:4px}
-.mbtn:hover{opacity:.88}
+/* NEW NEAT MODAL UI */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(8px); z-index: 999; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; }
+.overlay.open { display: flex; opacity: 1; }
+.modal { background: linear-gradient(145deg, #161a27, #0e111a); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 32px 28px; width: 440px; max-width: 92vw; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); transform: translateY(20px) scale(0.95); opacity: 0; transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.overlay.open .modal { transform: translateY(0) scale(1); opacity: 1; }
+
+.mtitle { font-size: 19px; font-weight: 700; margin-bottom: 22px; color: #fff; display: flex; align-items: center; justify-content: space-between; }
+.mc { cursor: pointer; color: var(--muted); font-size: 22px; background: none; border: none; transition: color 0.2s; }
+.mc:hover { color: #fff; }
+
+.fr { margin-bottom: 16px; }
+.fl { font-size: 11px; color: var(--muted); margin-bottom: 6px; display: block; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+.fi, .fs { width: 100%; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 14px; color: #fff; font-family: var(--font); font-size: 14px; outline: none; transition: all 0.25s; box-shadow: inset 0 2px 5px rgba(0,0,0,0.2); }
+.fi:focus, .fs:focus { border-color: var(--accent); background: rgba(79,142,247,0.04); box-shadow: 0 0 0 3px rgba(79,142,247,0.15); }
+.fs { appearance: none; background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b82a0%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px; }
+.fs option { background: var(--bg2); }
+
+.mbtn { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; border-radius: 12px; color: white; font-family: var(--font); font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s; margin-top: 8px; box-shadow: 0 8px 20px rgba(108,99,255,0.25); }
+.mbtn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(108,99,255,0.35); }
+.mbtn:active { transform: translateY(0); }
 
 /* TOAST */
 .toast{position:fixed;bottom:22px;right:22px;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:12px 16px;font-size:13px;z-index:9999;transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;gap:9px;min-width:200px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
@@ -192,7 +205,7 @@ footer{border-top:1px solid var(--border);padding:13px 28px;display:flex;align-i
 .fans{display:inline-block;animation:fanS .65s linear infinite; transform-origin: center;}
 
 @media(max-width:1100px){.bgrid{grid-template-columns:1fr 1fr}.lpanel{grid-column:1/-1}}
-@media(max-width:780px){.dgrid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.qrow{grid-template-columns:1fr 1fr}.bgrid{grid-template-columns:1fr}.hdr{padding:11px 15px}.main{padding:15px 15px 50px}}
+@media(max-width:780px){.dgrid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.bgrid{grid-template-columns:1fr}.hdr{padding:11px 15px}.main{padding:15px 15px 50px}}
 </style>
 </head>
 <body>
@@ -225,8 +238,16 @@ footer{border-top:1px solid var(--border);padding:13px 28px;display:flex;align-i
   </div>
 
   <!-- QUICK ACTIONS -->
-  <div class="sec">Quick Actions</div>
+  <div class="sec">Quick Actions & Automation</div>
   <div class="qrow">
+    <!-- Voice Command Button -->
+    <button class="qbtn" id="mic-btn" onclick="startVoice()">
+      <div class="qi">
+        <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+      </div>
+      <div class="ql">Voice Control</div>
+    </button>
+    
     <button class="qbtn" onclick="allOn()">
       <div class="qi"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
       <div class="ql">Both Relays ON</div>
@@ -303,20 +324,17 @@ footer{border-top:1px solid var(--border);padding:13px 28px;display:flex;align-i
     <!-- LCD PANEL -->
     <div class="lpanel">
       <div class="ptitle"><div class="ptdot"></div>LCD Display · 16×2 I2C (D2=SDA, D1=SCL)</div>
-
       <!-- Screen sim -->
       <div class="lscreen">
         <div class="lr" id="lr1">SmartHome Ready </div>
         <div class="lr" id="lr2">All Relays  OFF </div>
       </div>
-
       <!-- Tabs -->
       <div class="ltabs">
         <div class="ltab active" onclick="lTab('two',this)">2-Line</div>
         <div class="ltab" onclick="lTab('one',this)">Quick</div>
         <div class="ltab" onclick="lTab('pre',this)">Presets</div>
       </div>
-
       <!-- 2-LINE MODE -->
       <div class="lmode on" id="lm-two">
         <div class="llbl">Line 1 <span id="cc1" style="color:var(--accent);font-family:var(--mono)">0</span>/16</div>
@@ -325,7 +343,6 @@ footer{border-top:1px solid var(--border);padding:13px 28px;display:flex;align-i
         <input class="linp" id="l2" maxlength="16" placeholder="Row 2 text..." oninput="lpv()">
         <button class="lsend" style="width:100%;margin-top:8px" onclick="sendTwo()">Send to LCD →</button>
       </div>
-
       <!-- QUICK MODE -->
       <div class="lmode" id="lm-one">
         <div class="llbl">Message (auto-wraps at 16) <span id="ccq" style="color:var(--accent);font-family:var(--mono)">0</span>/32</div>
@@ -335,7 +352,6 @@ footer{border-top:1px solid var(--border);padding:13px 28px;display:flex;align-i
           <button class="lsend" onclick="sendQuick()">Send</button>
         </div>
       </div>
-
       <!-- PRESETS MODE -->
       <div class="lmode" id="lm-pre">
         <div class="lpresets">
@@ -352,7 +368,6 @@ footer{border-top:1px solid var(--border);padding:13px 28px;display:flex;align-i
           <button class="pbtn" onclick="ap('                ','                ')">🗑 Clear LCD</button>
         </div>
       </div>
-
       <!-- Preview -->
       <div class="lpv">
         <div class="lpvl">LCD Preview</div>
@@ -428,27 +443,45 @@ footer{border-top:1px solid var(--border);padding:13px 28px;display:flex;align-i
   </div>
 </footer>
 
-<!-- SCHEDULE MODAL -->
+<!-- UPDATED SLEEK SCHEDULE MODAL -->
 <div class="overlay" id="sm">
   <div class="modal">
-    <button class="mc" onclick="closeM()">✕</button>
-    <div class="mtitle">📅 Add Automation Schedule</div>
-    <div class="fr"><label class="fl">Device / Relay</label>
-      <select class="fs" id="smd" style="background:var(--bg3)">
+    <div class="mtitle">
+      📅 Add Automation 
+      <button class="mc" onclick="closeM()">✕</button>
+    </div>
+    
+    <div class="fr">
+      <label class="fl">Device / Relay Selection</label>
+      <select class="fs" id="smd">
         <option value="1">R1 — Room Light (D5)</option>
         <option value="2">R2 — Motor Fan (D6)</option>
-      </select></div>
-    <div class="fr"><label class="fl">Action</label>
-      <select class="fs" id="sma" style="background:var(--bg3)">
+        <option value="both">⚡ Both (R1 & R2)</option>
+      </select>
+    </div>
+    
+    <div class="fr">
+      <label class="fl">Action to Perform</label>
+      <select class="fs" id="sma">
         <option value="true">Turn ON</option>
         <option value="false">Turn OFF</option>
-      </select></div>
-    <div class="fr"><label class="fl">Time (24H)</label><input type="time" class="fi" id="smt" value="08:00"></div>
-    <div class="fr"><label class="fl">Days</label>
-      <select class="fs" id="smdy" style="background:var(--bg3)">
-        <option>Daily</option><option>Mon–Fri</option><option>Weekends</option><option>Monday</option>
-      </select></div>
-    <button class="mbtn" onclick="saveSched()">Save Schedule</button>
+      </select>
+    </div>
+    
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px;">
+      <div>
+        <label class="fl">Trigger Time</label>
+        <input type="time" class="fi" id="smt" value="08:00">
+      </div>
+      <div>
+        <label class="fl">Active Days</label>
+        <select class="fs" id="smdy">
+          <option>Daily</option><option>Mon–Fri</option><option>Weekends</option>
+        </select>
+      </div>
+    </div>
+    
+    <button class="mbtn" onclick="saveSched()">Create Schedule</button>
   </div>
 </div>
 
@@ -469,10 +502,6 @@ let IP = "http://10.27.79.199";
 // Relay state (2 relays only)
 const ST = {1:false, 2:false};
 
-// SVG Icons
-const svgLight = `<svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>`;
-const svgFan = `<svg class="svg-ic" id="fan-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 9A8.5 8.5 0 0 0 6.5 4C6 5.5 8 8 12 9z"/><path d="M12 15A8.5 8.5 0 0 0 17.5 20C18 18.5 16 16 12 15z"/><path d="M9 12A8.5 8.5 0 0 0 4 17.5C5.5 18 8 16 9 12z"/><path d="M15 12A8.5 8.5 0 0 0 20 6.5C18.5 6 16 8 15 12z"/></svg>`;
-
 // Per-relay UI config
 const CFG = {
   1:{name:'Room Light', ic:'am', ac:'act-am', bc:'b-am', bt:'LIGHT ON'},
@@ -483,7 +512,7 @@ const CFG = {
 let schedules = [
   { id: 1, dev: 1, action: true, time: "06:30", days: "Mon–Fri", active: true, lastTrigger: "" },
   { id: 2, dev: 1, action: false, time: "23:00", days: "Daily", active: true, lastTrigger: "" },
-  { id: 3, dev: 2, action: true, time: "08:00", days: "Daily", active: false, lastTrigger: "" }
+  { id: 3, dev: 'both', action: false, time: "00:00", days: "Daily", active: false, lastTrigger: "" }
 ];
 let scheduleIdCounter = 4;
 
@@ -512,10 +541,7 @@ function tickClock(){
   const nowObj = new Date();
   document.getElementById('clock').textContent=nowObj.toLocaleTimeString('en-IN',{hour12:false}); 
   
-  // Check Automation Schedules at the top of every minute
-  if (nowObj.getSeconds() === 0) {
-     checkSchedules(nowObj);
-  }
+  if (nowObj.getSeconds() === 0) checkSchedules(nowObj);
 }
 
 function renderUptime(){
@@ -547,7 +573,7 @@ function pingESP(){
       setBadge('ok','Connected · '+ms+'ms');
       setLat(ms,'Ping OK');
       log('🟢','ESP8266 ping OK — '+ms+'ms','sys');
-      toast('','ESP8266 connected! ('+ms+'ms)','i');
+      toast('','ESP8266 connected! ('+ms+'ms)','s');
     })
     .catch(e=>{
       setBadge('fail','Connection Failed');
@@ -568,7 +594,7 @@ function setLat(ms,lbl){
 }
 
 // ══════════════════════════════════════════
-// CORE API CALL → your ESP8266 routes
+// API & RELAYS
 // ══════════════════════════════════════════
 function espGET(route){
   return new Promise((res,rej)=>{
@@ -588,57 +614,40 @@ function espGET(route){
   });
 }
 
-// ══════════════════════════════════════════
-// RELAY TOGGLE
-// ══════════════════════════════════════════
 function toggleR(n,on){
   const route=on?`/r${n}on`:`/r${n}off`;
   const cfg=CFG[n];
-  applyUI(n,on); // optimistic
+  applyUI(n,on); 
 
   espGET(route)
     .then(data=>{
-      cmdCnt++;
-      document.getElementById('scmd').textContent=cmdCnt;
+      cmdCnt++; document.getElementById('scmd').textContent=cmdCnt;
       document.getElementById('slast').textContent='Last: '+route;
       log(on?'🟢':'⚫', cfg.name+' '+( on?'ON':'OFF')+' · ESP: '+data.trim(), on?'on':'off');
       toast('', cfg.name+' '+(on?'ON':'OFF'), on?'s':'i');
       autoLCD();
     })
     .catch(()=>{
-      // Revert on failure
-      ST[n]=!on;
-      document.getElementById('tg'+n).checked=!on;
-      applyUI(n,!on);
+      ST[n]=!on; document.getElementById('tg'+n).checked=!on; applyUI(n,!on);
       toast('','Failed — check WiFi & ESP8266','e');
       log('❌','Command failed: '+route,'err');
     });
 }
 
 function applyUI(n,on){
-  ST[n]=on;
-  const cfg=CFG[n];
-  const dc=document.getElementById('dc'+n);
-  const di=document.getElementById('di'+n);
-  const tl=document.getElementById('tl'+n);
-  const bdg=document.getElementById('bdg'+n);
-  const rb=document.getElementById('rb'+n);
+  ST[n]=on; const cfg=CFG[n];
+  const dc=document.getElementById('dc'+n), di=document.getElementById('di'+n);
+  const tl=document.getElementById('tl'+n), bdg=document.getElementById('bdg'+n), rb=document.getElementById('rb'+n);
   
   if(on){
-    dc.className='dc '+cfg.ac;
-    di.className='dic '+cfg.ic+' glow';
-    if(n===2) { document.getElementById('fan-svg-icon').classList.add('fans'); }
-    tl.textContent='ON';
-    bdg.className='badge '+cfg.bc;
-    bdg.innerHTML='<span class="bdot"></span> '+cfg.bt;
+    dc.className='dc '+cfg.ac; di.className='dic '+cfg.ic+' glow';
+    if(n===2) { document.getElementById('fan-svg').classList.add('fans'); }
+    tl.textContent='ON'; bdg.className='badge '+cfg.bc; bdg.innerHTML='<span class="bdot"></span> '+cfg.bt;
     rb.className='rchip on'; rb.textContent='R'+n+' ON';
   } else {
-    dc.className='dc';
-    di.className='dic '+cfg.ic;
-    if(n===2) { document.getElementById('fan-svg-icon').classList.remove('fans'); }
-    tl.textContent='OFF';
-    bdg.className='badge b-off';
-    bdg.innerHTML='<span class="bdot"></span> OFFLINE';
+    dc.className='dc'; di.className='dic '+cfg.ic;
+    if(n===2) { document.getElementById('fan-svg').classList.remove('fans'); }
+    tl.textContent='OFF'; bdg.className='badge b-off'; bdg.innerHTML='<span class="bdot"></span> OFFLINE';
     rb.className='rchip'; rb.textContent='R'+n+' OFF';
   }
   
@@ -649,57 +658,71 @@ function applyUI(n,on){
   sl.style.color=act>0?'var(--green)':'var(--muted)';
 }
 
-// ══════════════════════════════════════════
-// ALL ON / ALL OFF
-// ══════════════════════════════════════════
-function allOn(){
-  [1,2].forEach(n=>{if(!ST[n]){document.getElementById('tg'+n).checked=true;toggleR(n,true);}});
-  toast('','Both relays ON','s');
-}
-function allOff(){
-  [1,2].forEach(n=>{if(ST[n]){document.getElementById('tg'+n).checked=false;toggleR(n,false);}});
-  toast('','Sleep mode — both OFF','i');
-}
+function allOn(){ [1,2].forEach(n=>{if(!ST[n]){document.getElementById('tg'+n).checked=true;toggleR(n,true);}}); toast('','Both relays ON','s'); }
+function allOff(){ [1,2].forEach(n=>{if(ST[n]){document.getElementById('tg'+n).checked=false;toggleR(n,false);}}); toast('','Sleep mode — both OFF','i'); }
 
 // ══════════════════════════════════════════
-// AUTO LCD
+// VOICE AUTOMATION 
+// ══════════════════════════════════════════
+function startVoice() {
+  const SpeechR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechR) return toast('', 'Voice control not supported in this browser.', 'e');
+  
+  const recognition = new SpeechR();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  
+  const btn = document.getElementById('mic-btn');
+  btn.classList.add('listening');
+  toast('','Listening... Speak a command','i');
+  
+  recognition.start();
+  
+  recognition.onresult = (e) => {
+    const cmd = e.results[0][0].transcript.toLowerCase();
+    log('🎙️', `Voice heard: "${cmd}"`, 'sys');
+    
+    // Command Parser
+    if (cmd.includes('light') && cmd.includes('on')) { document.getElementById('tg1').checked = true; toggleR(1, true); }
+    else if (cmd.includes('light') && cmd.includes('off')) { document.getElementById('tg1').checked = false; toggleR(1, false); }
+    else if (cmd.includes('fan') && cmd.includes('on')) { document.getElementById('tg2').checked = true; toggleR(2, true); }
+    else if (cmd.includes('fan') && cmd.includes('off')) { document.getElementById('tg2').checked = false; toggleR(2, false); }
+    else if ((cmd.includes('both') || cmd.includes('all')) && cmd.includes('on')) { allOn(); }
+    else if ((cmd.includes('both') || cmd.includes('all')) && cmd.includes('off')) { allOff(); }
+    else { toast('','Command not recognized','e'); }
+  };
+  
+  recognition.onspeechend = () => { recognition.stop(); btn.classList.remove('listening'); }
+  recognition.onerror = (e) => { btn.classList.remove('listening'); toast('', 'Voice error: ' + e.error, 'e'); }
+}
+
+
+// ══════════════════════════════════════════
+// AUTO LCD & TABS
 // ══════════════════════════════════════════
 function autoLCD(){
-  const r1s=ST[1]?'ON ':'OFF', r2s=ST[2]?'ON':'OFF';
-  const l1='SmartHome Pro   ';
-  const l2=('R1:'+r1s+' R2:'+r2s+'     ').substring(0,16);
-  sendLCDtoESP(l1,l2);
-  setLCDScreen(l1,l2);
+  const l1='SmartHome Pro   ', l2=('R1:'+(ST[1]?'ON ':'OFF')+' R2:'+(ST[2]?'ON':'OFF')+'     ').substring(0,16);
+  sendLCDtoESP(l1,l2); setLCDScreen(l1,l2);
 }
-
 function setLCDScreen(l1,l2){
-  const a=(l1+'                ').substring(0,16);
-  const b=(l2+'                ').substring(0,16);
-  document.getElementById('lr1').textContent=a;
-  document.getElementById('lr2').textContent=b;
+  const a=(l1+'                ').substring(0,16), b=(l2+'                ').substring(0,16);
+  document.getElementById('lr1').textContent=a; document.getElementById('lr2').textContent=b;
   document.getElementById('lpvv').textContent='Row1: '+a.trim()+'  |  Row2: '+b.trim();
 }
-
 function sendLCDtoESP(l1,l2){
-  const r='/lcd?l1='+encodeURIComponent(l1)+'&l2='+encodeURIComponent(l2);
-  espGET(r).then(data=>{
+  espGET('/lcd?l1='+encodeURIComponent(l1)+'&l2='+encodeURIComponent(l2)).then(data=>{
       cmdCnt++; document.getElementById('scmd').textContent=cmdCnt;
       log('📟','LCD → ESP8266: "'+l1.trim()+'" / "'+l2.trim()+'"','lcd');
   }).catch(()=>{}); 
 }
 
-// ══════════════════════════════════════════
-// LCD TABS & PRESETS
-// ══════════════════════════════════════════
 function lTab(mode,el){
   document.querySelectorAll('.ltab').forEach(t=>t.classList.remove('active'));
   el.classList.add('active');
-  ['two','one','pre'].forEach(m=>{
-    document.getElementById('lm-'+m).className='lmode'+(m===mode?' on':'');
-  });
+  ['two','one','pre'].forEach(m=>{ document.getElementById('lm-'+m).className='lmode'+(m===mode?' on':''); });
 }
 function lpv(){
-  const l1=document.getElementById('l1').value; const l2=document.getElementById('l2').value;
+  const l1=document.getElementById('l1').value, l2=document.getElementById('l2').value;
   document.getElementById('cc1').textContent=l1.length; document.getElementById('cc2').textContent=l2.length;
   setLCDScreen(l1||'                ',l2||'                ');
 }
@@ -708,9 +731,8 @@ function qpv(){
   setLCDScreen(t.substring(0,16)||'                ',t.substring(16,32)||'                ');
 }
 function sendTwo(){
-  const l1=document.getElementById('l1').value, l2=document.getElementById('l2').value;
-  if(!l1&&!l2) return toast('','Enter at least one line','e');
-  const a=(l1+'                ').substring(0,16), b=(l2+'                ').substring(0,16);
+  const a=(document.getElementById('l1').value+'                ').substring(0,16);
+  const b=(document.getElementById('l2').value+'                ').substring(0,16);
   setLCDScreen(a,b); sendLCDtoESP(a,b); toast('','LCD sent to ESP8266!','s');
 }
 function sendQuick(){
@@ -721,44 +743,29 @@ function sendQuick(){
   setLCDScreen(a,b); sendLCDtoESP(a,b); toast('','LCD quick message sent!','s');
   document.getElementById('lq').value=''; document.getElementById('ccq').textContent='0';
 }
-function ap(l1,l2){
-  setLCDScreen(l1,l2); sendLCDtoESP(l1,l2); toast('','Preset sent to LCD!','s');
-}
-function apIP(){
-  const ipTxt=('IP:'+IP.replace('http://','')+'  ').substring(0,16);
-  ap('WiFi Connected  ',ipTxt);
-}
-function apStatus(){
-  const r1=ST[1]?'ON':'OF', r2=ST[2]?'ON':'OF';
-  const l2=('R1:'+r1+' R2:'+r2+'        ').substring(0,16);
-  ap('Relay Status    ',l2);
-}
+function ap(l1,l2){ setLCDScreen(l1,l2); sendLCDtoESP(l1,l2); toast('','Preset sent to LCD!','s'); }
+function apIP(){ ap('WiFi Connected  ', ('IP:'+IP.replace('http://','')+'  ').substring(0,16)); }
+function apStatus(){ ap('Relay Status    ', ('R1:'+(ST[1]?'ON':'OF')+' R2:'+(ST[2]?'ON':'OF')+'        ').substring(0,16)); }
 
 // ══════════════════════════════════════════
-// ACTIVITY LOG
+// ACTIVITY LOG & CHART
 // ══════════════════════════════════════════
 function log(icon,msg,type){
   const list=document.getElementById('loglist');
   const tagMap={on:'ton',off:'toff',lcd:'tlcd',sys:'tsys',err:'terr'};
   const lblMap={on:'ON',off:'OFF',lcd:'LCD',sys:'SYS',err:'ERR'};
-  const item=document.createElement('div');
-  item.className='li';
+  const item=document.createElement('div'); item.className='li';
   item.innerHTML=`<span class="lt">${now()}</span><span class="lico" style="color:var(--muted)">●</span><span class="lm">${msg}</span><span class="ltag ${tagMap[type]||'tsys'}">${lblMap[type]||type.toUpperCase()}</span>`;
   list.insertBefore(item,list.firstChild);
   while(list.children.length>22)list.removeChild(list.lastChild);
 }
 function clearLog(){document.getElementById('loglist').innerHTML='';toast('','Log cleared','i');}
 
-// ══════════════════════════════════════════
-// CHART (2 Relays only)
-// ══════════════════════════════════════════
 function renderChart(){
-  const mx=Math.max(...U.r1,...U.r2);
-  const c=document.getElementById('chart');
+  const mx=Math.max(...U.r1,...U.r2), c=document.getElementById('chart');
   c.innerHTML='';
   DYS.forEach((d,i)=>{
-    const w=document.createElement('div');
-    w.className='cbw';
+    const w=document.createElement('div'); w.className='cbw';
     const h1=Math.round((U.r1[i]/mx)*78),h2=Math.round((U.r2[i]/mx)*78);
     w.innerHTML=`<div class="cbg"><div class="cb r1" style="height:${h1}px"></div><div class="cb r2" style="height:${h2}px"></div></div><div class="cbd">${d}</div>`;
     c.appendChild(w);
@@ -766,28 +773,18 @@ function renderChart(){
 }
 
 // ══════════════════════════════════════════
-// AUTOMATION SCHEDULE LOGIC (Fully Working)
+// NEW AUTOMATION SCHEDULE LOGIC
 // ══════════════════════════════════════════
-
-// Render schedule items into the table
 function renderSchedules() {
   const tbody = document.getElementById('sbody');
   tbody.innerHTML = '';
-  
-  if(schedules.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);font-size:11px">No schedules added yet.</td></tr>';
-    return;
-  }
+  if(schedules.length === 0) return tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);font-size:11px">No schedules added yet.</td></tr>';
   
   schedules.forEach(s => {
-    const devName = s.dev === 1 ? '💡 Room Light' : '🔘 Motor Fan';
+    const devName = s.dev === 'both' ? '⚡ Both Devices' : (s.dev == 1 ? '💡 Room Light' : '🔘 Motor Fan');
     const actName = s.action ? 'Turn ON' : 'Turn OFF';
-    
-    // Format time for 12hr display purely for UI reading
     const [h, m] = s.time.split(':');
-    const hh = parseInt(h);
-    const suffix = hh >= 12 ? 'PM' : 'AM';
-    const h12 = hh % 12 || 12;
+    const suffix = parseInt(h) >= 12 ? 'PM' : 'AM', h12 = parseInt(h) % 12 || 12;
     const timeFmt = `${String(h12).padStart(2,'0')}:${m} ${suffix}`;
 
     const tr = document.createElement('tr');
@@ -796,100 +793,65 @@ function renderSchedules() {
       <td><span style="color:${s.action ? 'var(--green)' : 'var(--muted)'}">${actName}</span></td>
       <td style="font-family:var(--mono)">${timeFmt}</td>
       <td>${s.days}</td>
-      <td>
-        <div class="stog ${s.active ? 'on' : ''}" onclick="toggleSched(${s.id})">
-          <div class="sthb"></div>
-        </div>
-      </td>
-      <td style="text-align:right">
-        <button class="sdel" onclick="deleteSched(${s.id})">
-          <svg class="svg-ic" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-        </button>
-      </td>
-    `;
+      <td><div class="stog ${s.active ? 'on' : ''}" onclick="toggleSched(${s.id})"><div class="sthb"></div></div></td>
+      <td style="text-align:right"><button class="sdel" onclick="deleteSched(${s.id})"><svg class="svg-ic" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></td>`;
     tbody.appendChild(tr);
   });
 }
 
-// Add new schedule
 function saveSched(){
-  const dev = parseInt(document.getElementById('smd').value);
+  const devVal = document.getElementById('smd').value;
+  const dev = devVal === 'both' ? 'both' : parseInt(devVal);
   const action = document.getElementById('sma').value === 'true';
   const time = document.getElementById('smt').value;
   const days = document.getElementById('smdy').value;
   
   schedules.push({ id: scheduleIdCounter++, dev, action, time, days, active: true, lastTrigger: "" });
-  renderSchedules();
-  closeM();
-  toast('','Schedule added successfully!','s');
-  log('📅',`Schedule added: R${dev} ${action?'ON':'OFF'} @ ${time} (${days})`,'sys');
+  renderSchedules(); closeM(); toast('','Schedule saved!','s');
+  log('📅',`Schedule added: ${dev==='both'?'BOTH':'R'+dev} ${action?'ON':'OFF'} @ ${time}`,'sys');
 }
 
-function toggleSched(id) {
-  const sched = schedules.find(s => s.id === id);
-  if(sched) {
-     sched.active = !sched.active;
-     renderSchedules();
-  }
-}
+function toggleSched(id) { const s = schedules.find(x => x.id === id); if(s) { s.active = !s.active; renderSchedules(); } }
+function deleteSched(id) { schedules = schedules.filter(x => x.id !== id); renderSchedules(); toast('','Schedule deleted.','i'); }
 
-function deleteSched(id) {
-  schedules = schedules.filter(s => s.id !== id);
-  renderSchedules();
-  toast('','Schedule deleted.','i');
-}
-
-// Called every minute internally to trigger the relays based on rules
 function checkSchedules(nowObj) {
-  const hh = String(nowObj.getHours()).padStart(2, '0');
-  const mm = String(nowObj.getMinutes()).padStart(2, '0');
-  const currentTime = `${hh}:${mm}`;
-  const currentDay = nowObj.getDay(); // 0(Sun) - 6(Sat)
+  const currentTime = `${String(nowObj.getHours()).padStart(2,'0')}:${String(nowObj.getMinutes()).padStart(2,'0')}`;
+  const currentDay = nowObj.getDay(); 
   
   schedules.forEach(s => {
-    if (s.active && s.time === currentTime && isDayMatch(s.days, currentDay)) {
-       // Prevent multiple triggers in the same minute
-       if(s.lastTrigger !== currentTime) {
-          s.lastTrigger = currentTime; // lock
-          
-          // Only trigger if state is actually different to avoid redundant network calls
-          if (ST[s.dev] !== s.action) {
-             log('📅', `Automation executing: R${s.dev} -> ${s.action?'ON':'OFF'}`, 'sys');
-             
-             // Update the UI checkbox explicitly as if user clicked
-             document.getElementById('tg' + s.dev).checked = s.action;
-             toggleR(s.dev, s.action); 
-          }
+    if (s.active && s.time === currentTime && isDayMatch(s.days, currentDay) && s.lastTrigger !== currentTime) {
+       s.lastTrigger = currentTime; 
+       log('📅', `Automation executing: ${s.dev==='both'?'BOTH':'R'+s.dev} -> ${s.action?'ON':'OFF'}`, 'sys');
+       
+       if (s.dev === 'both') {
+          if (ST[1] !== s.action) { document.getElementById('tg1').checked = s.action; toggleR(1, s.action); }
+          if (ST[2] !== s.action) { document.getElementById('tg2').checked = s.action; toggleR(2, s.action); }
+       } else {
+          if (ST[s.dev] !== s.action) { document.getElementById('tg'+s.dev).checked = s.action; toggleR(s.dev, s.action); }
        }
     }
   });
 }
 
-function isDayMatch(daysStr, dayInt) {
-  if(daysStr === 'Daily') return true;
-  if(daysStr === 'Mon–Fri' && dayInt >= 1 && dayInt <= 5) return true;
-  if(daysStr === 'Weekends' && (dayInt === 0 || dayInt === 6)) return true;
-  if(daysStr === 'Monday' && dayInt === 1) return true;
+function isDayMatch(ds, di) {
+  if(ds === 'Daily') return true;
+  if(ds === 'Mon–Fri' && di >= 1 && di <= 5) return true;
+  if(ds === 'Weekends' && (di === 0 || di === 6)) return true;
   return false;
 }
 
 // ══════════════════════════════════════════
-// MODAL & TOAST
+// MODAL & TOAST UI
 // ══════════════════════════════════════════
 function openM(id){document.getElementById(id).classList.add('open');}
 function closeM(){document.querySelectorAll('.overlay').forEach(m=>m.classList.remove('open'));}
 document.querySelectorAll('.overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeM();}));
 
 function toast(icon,msg,type='i'){
-  clearTimeout(toastT);
-  const el=document.getElementById('toast');
-  document.getElementById('tmsg').textContent=msg;
+  clearTimeout(toastT); const el=document.getElementById('toast'); document.getElementById('tmsg').textContent=msg;
   el.className='toast show t'+(type==='s'?'s':type==='e'?'e':'i');
-  
-  // Set icon color dynamically depending on the toast type
   let clr = type==='s' ? 'var(--green)' : (type==='e' ? 'var(--red)' : 'var(--accent)');
   document.getElementById('ticon').innerHTML = `<svg class="svg-ic" style="color:${clr}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path>${type==='s'?'<path d="M9 12l2 2 4-4"></path>':type==='e'?'<line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>':'<line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line>'}</svg>`;
-  
   toastT=setTimeout(()=>el.classList.remove('show'),3000);
 }
 </script>
